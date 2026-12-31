@@ -23,9 +23,190 @@
     <link rel="stylesheet" href="~/libraries/assetspo/css/purchase-order-responsive.css">
     <link href="~/Controllers/Test/assets/css/jquery.inputpicker.css" rel="stylesheet" />
     @*<link rel="stylesheet" href="~/libraries/MULTI_SELECT_DROPDOWN/jquery.inputpicker.css">*@
+    <style>
+        .view-mode-locked input,
+        .view-mode-locked select,
+        .view-mode-locked textarea,
+        .view-mode-locked button:not(.allow-in-view),
+        .view-mode-locked .calendar-icon,
+        .view-mode-locked .inputpicker-arrow,
+        .view-mode-locked .inputpicker-wrapped-list {
+            pointer-events: none !important;
+            background-color: #f5f5f5 !important;
+            cursor: not-allowed !important;
+        }
 
+            .view-mode-locked input[type="checkbox"],
+            .view-mode-locked input[type="radio"] {
+                pointer-events: none !important;
+                opacity: 0.65;
+            }
+        .view-readonly,
+        #frmpo input:disabled,
+        #frmpo select:disabled,
+        #frmpo textarea:disabled {
+            background-color: #f2f4f7 !important;
+            color: #333 !important;
+            cursor: not-allowed !important;
+            pointer-events: none;
+        }
+    </style>
+    <style>
+
+        html, body {
+            overflow: hidden !important;
+            height: 100% !important;
+        }
+
+        button, input, optgroup, select, textarea {
+            font-family: revert !important;
+        }
+
+        .fa {
+            font-size: revert-layer !important;
+        }
+
+        /* Pull top header & action bar into the top area */
+        .general-container {
+            padding: 4px 15px 15px 15px !important;
+        }
+
+        /* Compact height for the top Purchase Requisition action bar (Entry page) */
+        .header-content .action-btns {
+            padding-top: 0 !important;
+            padding-bottom: 8px !important;
+            margin-top: 0 !important;
+        }
+
+            .header-content .action-btns ul {
+                margin: 0 !important;
+                padding: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                background-color: #fff !important;
+                border: 1px solid #ddd !important;
+                min-height: 28px !important;
+                height: 28px !important;
+            }
+
+                .header-content .action-btns ul li {
+                    border-right: 1px solid #ddd !important;
+                    padding-bottom: 0 !important;
+                    height: 100% !important;
+                    display: flex !important;
+                    align-items: center !important;
+                }
+
+                    .header-content .action-btns ul li:last-child {
+                        border-right: 0 !important;
+                    }
+
+                    .header-content .action-btns ul li a,
+                    .header-content .action-btns ul li button {
+                        padding: 3px 10px !important;
+                        margin: 0 !important;
+                        line-height: 1.2 !important;
+                        font-size: 12px !important;
+                        height: 100% !important;
+                        display: inline-flex !important;
+                        align-items: center !important;
+                        gap: 4px !important;
+                        color: #000 !important;
+                        background: transparent !important;
+                        border: 0 !important;
+                        text-decoration: none !important;
+                    }
+
+                        .header-content .action-btns ul li a:hover,
+                        .header-content .action-btns ul li button:hover {
+                            background-color: #f5f5f5 !important;
+                        }
+
+                    .header-content .action-btns ul li label.btn {
+                        margin: 0 6px !important;
+                        padding: 2px 8px !important;
+                        line-height: 1.2 !important;
+                        font-size: 11px !important;
+                        border: none !important;
+                    }
+
+
+
+        .item-details-row {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .item-label {
+            width: 90px;
+            font-size: 15px;
+            /* margin-top: 10px;*/
+        }
+
+
+        .item-box-area {
+            width: 320px;
+            height: 150px;
+            padding: 10px;
+            resize: none;
+            outline: none;
+            background: #fff;
+            /* FORCE FULL BORDER — OVERRIDES BOOTSTRAP */
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+        }
+
+        tbody div {
+            overflow: visible !important;
+            height: max-content;
+        }
+
+        .table.table-sm td, .table.table-sm th {
+            padding: 0.4rem 0.2rem !important;
+        }
+
+        .inputpicker-wrapped-list {
+            min-width: max-content !important;
+            max-width: max-content !important;
+        }
+
+            .inputpicker-wrapped-list table {
+                width: max-content !important;
+            }
+
+        .table th {
+            background-color: #404e68 !important;
+        }
+    </style>
 
     <style>
+
+        .item-details-row {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .item-label {
+            width: 90px;
+            font-size: 15px;
+            /* margin-top: 10px;*/
+        }
+
+
+        .item-box-area {
+            width: 320px;
+            height: 150px;
+            padding: 10px;
+            resize: none;
+            outline: none;
+            background: #fff;
+            /* FORCE FULL BORDER — OVERRIDES BOOTSTRAP */
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+        }
+
         .inputpicker-wrapped-list .inputpicker-active td,
         .inputpicker-wrapped-list .inputpicker-active th {
             background-color: #248cb5 !important;
@@ -42,7 +223,8 @@
             background: #404e68 !important;
             color: white !important;
         }
-
+    </style>
+    <style>
         #prScroll {
             max-height: 420px; /* change height */
             overflow-y: auto;
@@ -77,52 +259,106 @@
         .table th {
             background-color: #404e68 !important;
         }
-
-        #linesTableWrapper {
-            position: relative;
-            min-height: 80px;
-        }
-
-        #linesLoader {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            min-height: 80px;
-            background: rgba(255, 255, 255, 0.85);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            z-index: 999;
-        }
-
-        .lines-spinner {
-            width: 30px;
-            height: 30px;
-            border: 4px solid #ddd;
-            border-top: 4px solid #404e68;
-            border-radius: 50%;
-            animation: linesSpinner 0.8s linear infinite;
-        }
-
-        #linesLoader span {
-            margin-top: 8px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        @@keyframes linesSpinner {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
     </style>
+
+    @*<style>
+            .inputpicker-wrapped-list .inputpicker-active td,
+            .inputpicker-wrapped-list .inputpicker-active th {
+                background-color: #248cb5 !important;
+                color: white !important;
+                font-weight: bold !important;
+            }
+
+            .inputpicker-wrapped-list .inputpicker-highlight-active td {
+                background-color: #404e68 !important;
+                color: white !important;
+            }
+
+            .inputpicker-wrapped-list .inputpicker-active td {
+                background: #404e68 !important;
+                color: white !important;
+            }
+
+            #prScroll {
+                max-height: 420px; /* change height */
+                overflow-y: auto;
+            }
+
+            .popup-overlay {
+                display: none;
+            }
+
+            .popup-box {
+                display: none;
+            }
+
+            tbody div {
+                overflow: visible !important;
+                height: max-content;
+            }
+
+            .table.table-sm td, .table.table-sm th {
+                padding: 0.4rem 0.2rem !important;
+            }
+
+            .inputpicker-wrapped-list {
+                min-width: max-content !important;
+                max-width: max-content !important;
+            }
+
+                .inputpicker-wrapped-list table {
+                    width: max-content !important;
+                }
+
+            .table th {
+                background-color: #404e68 !important;
+            }
+
+            #linesTableWrapper {
+                position: relative;
+                min-height: 80px;
+            }
+
+            #linesLoader {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                min-height: 80px;
+                background: rgba(255, 255, 255, 0.85);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                z-index: 999;
+            }
+
+            .lines-spinner {
+                width: 30px;
+                height: 30px;
+                border: 4px solid #ddd;
+                border-top: 4px solid #404e68;
+                border-radius: 50%;
+                animation: linesSpinner 0.8s linear infinite;
+            }
+
+            #linesLoader span {
+                margin-top: 8px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            @@keyframes linesSpinner {
+                0% {
+                    transform: rotate(0deg);
+                }
+
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>*@
 </head>
 <body>
 
@@ -144,7 +380,7 @@
                 <input type="hidden" id="hiddenUNIT" />
                 <input type="hidden" id="hiddenDOCTYPE" />
                 <input type="hidden" id="hiddenDOCTYPETYPE" />
-
+                <input type="hidden" id="IsViewMode" value="@((ViewBag.IsViewMode == true) ? "true" : "false")" />
 
                 <input type="hidden" id="VendorStateCode" />
                 <input type="hidden" id="VendorGSTNo" />
@@ -183,7 +419,7 @@
                         <div class="left">
                             <div class="order-code">
                                 <div class="txt">
-                                    <div class="title-heading">Packet Tea Purchase Entry</div>
+                                    <div class="title-heading"> Tea Purchase Entry</div>
                                 </div>
                                 <div class="field">
                                     @*Unit Code & Name*@
@@ -191,7 +427,7 @@
                             </div>
 
                             <div class="title-heading">
-                                DOC NO. :  @(Model.T_TEA_HEAD.DOCNO ?? "")
+                                DOC NO :  @(Model.T_TEA_HEAD.DOCNO ?? "")
                             </div>
                         </div>
 
@@ -508,7 +744,7 @@
                                         @if (Model.T_TEA_DETAIL != null)
                                         {
                                             var model = new List<PT_ALL_LIST>
-                                                                                            {
+                                                                                                                                            {
                                                 new PT_ALL_LIST
                                                 {
                                                     T_TEA_DETAIL = Model.T_TEA_DETAIL.Any()
@@ -5002,8 +5238,71 @@ $(function () {
         });
 
     </script>
+    <script>
+        function applyViewModeState() {
+            var isViewMode = ($('#IsViewMode').val() || '').toLowerCase() === 'true';
+            if (!isViewMode) {
+                return;
+            }
 
+            $('#statusText').text('View');
+            $('#statusText2').text('View');
 
+            // Hide Save, Add, and Remove buttons
+            $('#frmpo button[type="submit"]').closest('li').hide();
+            $('#btnAddRow').closest('li').hide();
+            $('#btnRemoveRow').closest('li').hide();
+
+            // Destroy any already-initialized inputpickers and remove open popups
+            $('#frmpo').find('input, select, textarea').each(function () {
+                var $el = $(this);
+                if ($el.data('inputpicker')) {
+                    try {
+                        $el.inputpicker('destroy');
+                    } catch (e) { }
+                }
+            });
+            $('.inputpicker-wrapped-list').remove();
+
+            // Disable & readonly all inputs (including .inputpicker-input clones), selects, textareas, checkboxes
+            $('#frmpo').find('input, select, textarea')
+                .not('#IsViewMode')
+                .prop('disabled', true)
+                .prop('readonly', true)
+                .addClass('view-readonly');
+
+            // Disable calendar icons and datepickers
+            $('.calendar-icon').css({ 'pointer-events': 'none', 'opacity': '0.5' });
+            $('#frmpo .hasDatepicker').datepicker('disable');
+
+            // Block delegated click/focus/keydown handlers on pickers and dates in view mode
+            $(document).on(
+                'click.viewMode focus.viewMode keydown.viewMode',
+                '#frmpo .inputpicker-input, #frmpo .vendor-code, #frmpo .location-desc, #frmpo .broker-code, #frmpo .trans-code, #frmpo .mark-code, #frmpo .grade-code, #frmpo .size-code, #frmpo .warehouse-code, #frmpo .head-code, #frmpo .allocation-code, #frmpo .orgte-code, #PacketDate, #EWayBillNoDate, #BillNoDate, #CnNoDate, .dodate',
+                function (e) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    $('.inputpicker-wrapped-list').remove();
+                    return false;
+                }
+            );
+
+            // Block form submission
+            $('#frmpo').off('submit').on('submit', function (e) {
+                e.preventDefault();
+                return false;
+            });
+        }
+
+        $(document).ready(function () {
+            applyViewModeState();
+
+            // Re-apply once after late/AJAX picker or detail loads
+            setTimeout(applyViewModeState, 300);
+            setTimeout(applyViewModeState, 800);
+        });
+    </script>
+    
     <script>
         $(document).on('keydown', 'input', function (e) {
             if (e.key === 'Enter') {
