@@ -18,7 +18,35 @@
     <link rel="stylesheet" href="~/libraries/assetspo/css/purchase-order.css">
     <link rel="stylesheet" href="~/libraries/assetspo/css/purchase-order-responsive.css">
     <link href="~/Controllers/Test/assets/css/jquery.inputpicker.css" rel="stylesheet" />
+    @*<style>
+            .table.table-sm td, .table.table-sm th {
+                padding: 0.6rem;
+            }
+
+            tbody div {
+                overflow: unset !important;
+                height: auto !important;
+                max-height: none !important;
+            }
+
+            .btn-link {
+                font-weight: 500;
+                color: black;
+                border-radius: 0;
+            }
+
+            table {
+                width: 50% !important;
+                border-collapse: collapse !important;
+            }
+        </style>*@
+
     <style>
+        table {
+            width: 50% !important;
+            border-collapse: collapse !important;
+        }
+
         .table.table-sm td, .table.table-sm th {
             padding: 0.6rem;
         }
@@ -34,14 +62,108 @@
             color: black;
             border-radius: 0;
         }
+    </style>
+    <style>
+        html, body {
+            overflow: hidden !important;
+            height: 100% !important;
+        }
+
+        button, input, optgroup, select, textarea {
+            font-family: revert !important;
+        }
+
+        .fa {
+            font-size: revert-layer !important;
+        }
+
+        /* Pull action bar up into the top red-marked area */
+        .general-container {
+            padding: 4px 15px 15px 15px !important;
+        }
+
+        /* Compact top action bar (Index / List page) */
+        .action-btns {
+            padding-top: 0 !important;
+            padding-bottom: 8px !important;
+            margin-top: 0 !important;
+        }
+
+            .action-btns ul {
+                margin: 0 !important;
+                padding: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                background-color: #fff !important;
+                border: 1px solid #ddd !important;
+                min-height: 28px !important;
+                height: 28px !important;
+            }
+
+                .action-btns ul li {
+                    border-right: 1px solid #ddd !important;
+                    padding-bottom: 0 !important;
+                    height: 100% !important;
+                    display: flex !important;
+                    align-items: center !important;
+                }
+
+                    .action-btns ul li:last-child {
+                        border-right: 0 !important;
+                    }
+
+                    .action-btns ul li a,
+                    .action-btns ul li button,
+                    .action-btns ul li button.btn-link {
+                        padding: 3px 10px !important;
+                        margin: 0 !important;
+                        line-height: 1.2 !important;
+                        font-size: 12px !important;
+                        height: 100% !important;
+                        display: inline-flex !important;
+                        align-items: center !important;
+                        gap: 4px !important;
+                        color: #000 !important;
+                        text-decoration: none !important;
+                        border: 0 !important;
+                        border-radius: 0 !important;
+                        background: transparent !important;
+                    }
+
+                        .action-btns ul li a:hover,
+                        .action-btns ul li button:hover {
+                            background-color: #f5f5f5 !important;
+                        }
+
+                    .action-btns ul li label.btn {
+                        margin: 0 6px !important;
+                        padding: 2px 8px !important;
+                        line-height: 1.2 !important;
+                        font-size: 11px !important;
+                    }
 
         table {
-            width: 50% !important;
+            width: max-content !important;
             border-collapse: collapse !important;
+            margin-bottom: -1rem !important;
+        }
+
+        .table.table-sm td, .table.table-sm th {
+            padding: 0.6rem;
+        }
+
+        tbody div {
+            overflow: visible !important;
+            height: auto !important;
+            max-height: none !important;
+        }
+
+        .btn-link {
+            font-weight: 500;
+            color: black;
+            border-radius: 0;
         }
     </style>
-
-
 
 </head>
 
@@ -51,151 +173,258 @@
     <input type="hidden" id="totalRows" value="@Model.TotalItemCount" />
     <input type="hidden" id="pageSize" value="@ViewBag.PageSize" />
     @*<input type="hidden" id="hiddenUNIT" />
-    <input type="hidden" id="hiddenGLOCA" />*@
+        <input type="hidden" id="hiddenGLOCA" />*@
 
 
     <!-- first screen start -->
-<div class="general-container">
+    <div class="general-container">
 
 
-    <div class="action-btns">
-        <ul>
-            <li><a href="@Url.Action("Index", "Menu")"><i class="fa fa-arrow-left"></i> Back</a></li>
-            <li>
-                <button type="button"
-                        class="IdaddNewRecord btn btn-link"
-                    disabled="@(!((ViewBag.Permission as PacketTea.Helpers.AEDV)?.Add ?? false))">
-                    <i class="fa fa-plus"></i> New
-                </button>
-            </li>
+        <div class="action-btns">
+            <ul>
+                <li><a href="@Url.Action("Index", "Menu")"><i class="fa fa-arrow-left"></i> Back</a></li>
+                <li>
+                    <button type="button"
+                            class="IdaddNewRecord btn btn-link"
+                            disabled="@(!((ViewBag.Permission as PacketTea.Helpers.AEDV)?.Add ?? false))">
+                        <i class="fa fa-plus"></i> New
+                    </button>
+                </li>
 
-            <li>
-                <a href="javascript:void(0)" id="editBtn"
-                   style="@( !((ViewBag.Permission as PacketTea.Helpers.AEDV)?.Edit ?? false)
+                <li>
+                    <a href="javascript:void(0)" id="editBtn"
+                       style="@( !((ViewBag.Permission as PacketTea.Helpers.AEDV)?.Edit ?? false)
                         ? "pointer-events:none; opacity:0.5;"
                         : "" )">
-                    <i class="fa fa-pencil"></i> Edit
-                </a>
-            </li>
+                        <i class="fa fa-pencil"></i> Edit
+                    </a>
+                </li>
 
-            <li>
-                <a href="javascript:void(0)"
-                   id="deleteBtn"
-                   style="@(!((ViewBag.Permission as PacketTea.Helpers.AEDV)?.Delete ?? false)
+                <li>
+                    <a href="javascript:void(0)"
+                       id="deleteBtn"
+                       style="@(!((ViewBag.Permission as PacketTea.Helpers.AEDV)?.Delete ?? false)
                         ? "pointer-events:none; opacity:0.5;"
                         : "")">
-                    <i class="fa fa-trash-o"></i> Delete
-                </a>
-            </li>
+                        <i class="fa fa-trash-o"></i> Delete
+                    </a>
+                </li>
 
-            <li><a href="#"><i class="fa fa-eye"></i> View</a></li>
-            <li><a href="#"><i class="fa fa-list-ul"></i> Lines</a></li>
-            <li style="margin-left:auto">
-                <label class="btn btn-inverse pull-right" style="margin: 10px;">
-                    LIST
-                </label>
-            </li>
-        </ul>
-    </div>
-    <!-- action btns end -->
+                <li><a href="javascript:void(0)" id="viewBtn"><i class="fa fa-eye"></i> View</a></li>
 
-    <div class="title-heading">
-        Packet Tea Purchase
+                @{
+                    string currentSort = (ViewBag.CurrentSort as string) ?? "";
+                    bool isDesc = currentSort.EndsWith("_desc", StringComparison.OrdinalIgnoreCase)
+                                  || string.IsNullOrEmpty(currentSort);
+                    string sortKey = currentSort.EndsWith("_desc", StringComparison.OrdinalIgnoreCase)
+                        ? currentSort.Substring(0, currentSort.Length - 5)
+                        : currentSort.EndsWith("_asc", StringComparison.OrdinalIgnoreCase)
+                            ? currentSort.Substring(0, currentSort.Length - 4)
+                            : currentSort;
+                }
 
-        <!-- Your existing search form - NO CHANGES to your current code -->
-        <!-- Just add id="searchIcon" to your search icon -->
+                <li style="position: relative; padding: 0 8px;">
+                    <button type="button"
+                            id="sortDropdownBtn"
+                            style="font-size: 12px; color: #000; background: transparent; border: 0; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 3px 6px;">
+                        <i class="fa fa-sort"></i>
+                        <span>Sort</span>
+                        <i class="fa fa-caret-down" style="font-size: 10px;"></i>
+                    </button>
 
-        <div style="display: flex; justify-content: flex-end; width: 100%; margin-bottom: 15px;">
-            <div style="position: relative; width: 250px;">
-                <input type="text"
-                       name="searchString"
-                       value="@ViewBag.CurrentFilter"
-                       placeholder="Search"
-                       style="width: 100%; padding: 6px 40px 6px 10px; border: 1px solid #ccc; border-radius: 4px;" />
-                <i class="fa fa-search"
-                   id="searchInput"
-                   style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #333; cursor: pointer;"></i>
+                    <div id="sortDropdownMenu"
+                         style="display: none; position: absolute; top: 100%; left: 0; z-index: 1050; min-width: 220px; background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,0.12); padding: 8px 10px; border-radius: 2px;">
+
+                        <div style="font-size: 11px; font-weight: 600; color: #555; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 4px;">
+                            <i class="fa fa-sort-amount-desc"></i> Sort By
+                        </div>
+
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: normal; color: #222; margin-bottom: 5px; cursor: pointer;">
+                            <input type="radio" name="sortOrderRadio" value=""
+                                   @(string.IsNullOrEmpty(sortKey) ? "checked" : "") />
+                            Default (Doc Date)
+                        </label>
+
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: normal; color: #222; margin-bottom: 5px; cursor: pointer;">
+                            <input type="radio" name="sortOrderRadio" value="unit_docno"
+                                   @(sortKey == "unit_docno" ? "checked" : "") />
+                            Unit - Doc No
+                        </label>
+
+                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: normal; color: #222; margin-bottom: 7px; cursor: pointer;">
+                            <input type="radio" name="sortOrderRadio" value="docno_docdt"
+                                   @(sortKey == "docno_docdt" ? "checked" : "") />
+                            Doc No - Doc Date
+                        </label>
+
+                        <div style="display: flex; align-items: center; gap: 12px; border-top: 1px solid #eee; padding: 6px 0; font-size: 11px; color: #333;">
+                            <label style="display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="radio" name="sortDirRadio" value="asc" @(!isDesc ? "checked" : "") />
+                                <i class="feather icon-arrow-up"></i> Ascending
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="radio" name="sortDirRadio" value="desc" @(isDesc ? "checked" : "") />
+                                <i class="feather icon-arrow-down"></i> Descending
+                            </label>
+                        </div>
+
+                        <div style="text-align: right; border-top: 1px solid #eee; padding-top: 6px;">
+                            <button type="button"
+                                    id="sortCancelBtn"
+                                    style="font-size: 11px; padding: 2px 8px; margin-right: 4px; background: #fff; color: #333; border: 1px solid #ccc; border-radius: 2px; cursor: pointer;">
+                                Cancel
+                            </button>
+                            <button type="button"
+                                    id="sortOkBtn"
+                                    style="font-size: 11px; padding: 2px 10px; background: #333; color: #fff; border: 1px solid #333; border-radius: 2px; cursor: pointer;">
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </li>                @*<li><a href="#"><i class="fa fa-list-ul"></i> Lines</a></li>*@
+
+                <li style="margin-left:auto">
+                    <label class="btn btn-inverse pull-right" style="margin: 10px;">
+                        LIST
+                    </label>
+                </li>
+            </ul>
+        </div>
+        <!-- action btns end -->
+
+        <div class="title-heading">
+            Tea Purchase
+
+            <!-- Your existing search form - NO CHANGES to your current code -->
+            <!-- Just add id="searchIcon" to your search icon -->
+
+            <div style="display: flex; justify-content: flex-end; width: 100%; margin-bottom: 15px;">
+                <div style="position: relative; width: 250px;">
+                    <input type="text"
+                           name="searchString"
+                           value="@ViewBag.CurrentFilter"
+                           placeholder="Search"
+                           style="width: 100%; padding: 6px 40px 6px 10px; border: 1px solid #ccc; border-radius: 4px;" />
+                    <i class="fa fa-search"
+                       id="searchInput"
+                       style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #333; cursor: pointer;"></i>
+                </div>
             </div>
         </div>
-    </div>
-    @using (Ajax.BeginForm("Index", "PacketTeaPurchaseEntry",
-            new AjaxOptions
-            {
-                HttpMethod = "POST",
-                InsertionMode = InsertionMode.InsertAfter,
-                UpdateTargetId = "prContainer",
-                OnSuccess = "onLoadSuccess"
-            },
-            new { id = "loadMoreForm" }))
-    {
-        <input type="hidden" id="page" name="page" value="@ViewBag.Page" />
-        <input type="hidden" name="pageSize" value="@ViewBag.PageSize" />
-        <input type="hidden" name="searchString" value="@ViewBag.CurrentFilter" />
-        <input type="hidden" name="sortOrder" value="@ViewBag.CurrentSort" />
-        <input type="hidden" id="hiddenUNIT" />
-        <input type="hidden" id="hiddenDOCTYPE" />
-        <input type="hidden" id="hiddenDOCTYPETYPE" />
-        <input type="hidden" id="hiddenGLOCA" />
-    }
+        @using (Ajax.BeginForm("Index", "PacketTeaPurchaseEntry",
+                new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    InsertionMode = InsertionMode.InsertAfter,
+                    UpdateTargetId = "prContainer",
+                    OnSuccess = "onLoadSuccess"
+                },
+                new { id = "loadMoreForm" }))
+        {
+            <input type="hidden" id="sortOrder" name="sortOrder" value="@ViewBag.CurrentSort" />
+            <input type="hidden" id="page" name="page" value="@ViewBag.Page" />
+            <input type="hidden" name="pageSize" value="@ViewBag.PageSize" />
+            <input type="hidden" name="searchString" value="@ViewBag.CurrentFilter" />
+            <input type="hidden" name="sortOrder" value="@ViewBag.CurrentSort" />
+            <input type="hidden" id="hiddenUNIT" />
+            <input type="hidden" id="hiddenDOCTYPE" />
+            <input type="hidden" id="hiddenDOCTYPETYPE" />
+            <input type="hidden" id="hiddenGLOCA" />
+        }
 
 
-    <!-- Make sure your table has an ID -->
-    <table id="mainTable" class="table table-bordered">
-        <!-- your thead and tbody -->
-    </table>
-
-
-    <div class="table-responsive" id="tableScroll">
-        <table class="border main-table" id="poTable">
-            <thead>
-                <tr>
-                    <th><input type="checkbox" id="selectAll" class="checkbox-round" /></th>
-                    <th></th>
-                    <th>Unit <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-
-                    <th>Document No <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Date <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Pur. Location <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Bill No <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Date <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Prompt Date <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Vendor Code <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Broker <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Auction Sale No <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Vehicle No <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Transporter <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>CN No <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Date <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>E-Way Bill No <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                    <th>Flavour Purchase <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-
-                    <th>Date <a href="#"><i class="feather icon-arrow-up"></i><i class="feather icon-arrow-down"></i></a></th>
-                </tr>
-            </thead>
-            <tbody id="prContainer">
-                @Html.Partial("_TeaPurchase_LIST", Model)
-            </tbody>
-
+        <!-- Make sure your table has an ID -->
+        <table id="mainTable" class="table table-bordered">
+            <!-- your thead and tbody -->
         </table>
-        <div id="loading" style="display:none; text-align:center; padding:20px;">
-            Loading...
+
+
+        <div class="table-responsive" id="tableScroll">
+            <table class="border main-table" id="poTable">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAll" class="checkbox-round" /></th>
+                        <th></th>
+                        <th>Unit <a href="#"></a></th>
+
+                        <th>Document No <a href="#"></a></th>
+                        <th>Date <a href="#"></a></th>
+                        <th>Pur. Location <a href="#"></a></th>
+                        <th>Bill No <a href="#"></a></th>
+                        <th>Date <a href="#"></a></th>
+                        <th>Prompt Date <a href="#"></a></th>
+                        <th>Vendor Code <a href="#"></a></th>
+                        <th>Broker <a href="#"></a></th>
+                        <th>Auction Sale No <a href="#"></a></th>
+                        <th>Vehicle No <a href="#"></a></th>
+                        <th>Transporter <a href="#"></a></th>
+                        <th>CN No <a href="#"></a></th>
+                        <th>Date <a href="#"></a></th>
+                        <th>E-Way Bill No <a href="#"></a></th>
+                        <th>Flavour Purchase <a href="#"></a></th>
+
+                        <th>Date <a href="#"></a></th>
+                    </tr>
+                </thead>
+                <tbody id="prContainer">
+                    @Html.Partial("_TeaPurchase_LIST", Model)
+                </tbody>
+
+            </table>
+            <div id="loading" style="display:none; text-align:center; padding:20px;">
+                Loading...
+            </div>
+            <div id="noMoreData" style="display:none; text-align:center; padding:20px; color:gray;">
+                No more data found
+            </div>
         </div>
-        <div id="noMoreData" style="display:none; text-align:center; padding:20px; color:gray;">
-            No more data found
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-xs-12 col-sm-12 col-md-5">
-            <div class="dataTables_info" id="dom-jqry_info" role="status" aria-live="polite">
-                Showing <span id="shownCount">@Model.LastItemOnPage</span> of @Model.TotalItemCount
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-5">
+                <div class="dataTables_info" id="dom-jqry_info" role="status" aria-live="polite">
+                    Showing <span id="shownCount">@Model.LastItemOnPage</span> of @Model.TotalItemCount
+                </div>
             </div>
         </div>
     </div>
-</div>
     <script src="~/libraries/assetspo/js/jquery-ui.js"></script>
     <script src="~/libraries/assetspo/js/custom.js"></script>
 
     <script src="~/Controllers/Test/assets/js/jquery.inputpicker.js"></script>
+
+    <script>
+    $(document).on('click', '#viewBtn', function () {
+        var $checked = $('.row-check:checked');
+
+        if ($checked.length === 0) {
+            alert('Please select a record first.');
+            return;
+        }
+
+        if ($checked.length > 1) {
+            alert('Please select only one record.');
+            return;
+        }
+
+        var $checkbox = $checked.first();
+        var docno = $checkbox.attr('data-docno');
+        var unit = $checkbox.attr('data-unit');
+        var docdt = $checkbox.attr('data-docdt');
+
+        if (!docno || !unit || !docdt) {
+            alert('Document details not found.');
+            return;
+        }
+
+        var url =
+            '@Url.Action("InsertOrUpdate", "PacketTeaPurchaseEntry")'
+            + '?docno=' + encodeURIComponent(docno)
+            + '&unit=' + encodeURIComponent(unit)
+            + '&docdt=' + encodeURIComponent(docdt)
+            + '&mode=view';
+
+        window.location.href = url;
+    });
+    </script>
     <script>
         let isLoading = false;
  let allLoaded = false;
@@ -367,7 +596,7 @@
         });
         //$(document).on("click", ".toggle-icon", function () {
         $(document).on("click", ".toggle-details", function () {
-      
+
     let icon = $(this);
     let row = icon.closest("tr");
             //let childRow = row.next(".sub-table-row");
@@ -1506,10 +1735,10 @@ function redirectToInsert(
     // =====================================================
     window.location.href = url;
 }
-    </script>  
-    
-    
-    
+    </script>
+
+
+
     <script>
                 $(document).on('click', '#deleteBtn', function () {
 
@@ -1648,7 +1877,59 @@ function redirectToInsert(
             }
         });
     </script>
+    <script>
+    function syncSortRadiosFromHidden() {
+    var currentSort = $('#sortOrder').val() || '';
+    var dir = 'desc';
+    var key = currentSort;
 
+    if (currentSort.endsWith('_asc')) {
+        dir = 'asc';
+        key = currentSort.slice(0, -4);
+    } else if (currentSort.endsWith('_desc')) {
+        dir = 'desc';
+        key = currentSort.slice(0, -5);
+    }
+
+    $('input[name="sortOrderRadio"][value="' + key + '"]').prop('checked', true);
+    $('input[name="sortDirRadio"][value="' + dir + '"]').prop('checked', true);
+}
+
+$('#sortDropdownBtn').on('click', function (e) {
+    e.stopPropagation();
+    syncSortRadiosFromHidden();
+    $('#sortDropdownMenu').toggle();
+});
+
+$('#sortDropdownMenu').on('click', function (e) {
+    e.stopPropagation();
+});
+
+$(document).on('click', function () {
+    $('#sortDropdownMenu').hide();
+});
+
+$('#sortCancelBtn').on('click', function () {
+    syncSortRadiosFromHidden();
+    $('#sortDropdownMenu').hide();
+});
+
+$('#sortOkBtn').on('click', function () {
+    var selectedKey = $('input[name="sortOrderRadio"]:checked').val() || '';
+    var selectedDir = $('input[name="sortDirRadio"]:checked').val() || 'desc';
+    var combinedSort = selectedKey ? (selectedKey + '_' + selectedDir) : ('default_' + selectedDir);
+
+    $('#sortOrder').val(combinedSort);
+    $('#page').val(1);
+    $('#prContainer').empty();
+    allLoaded = false;
+    isLoading = false;
+    $('#noMoreData').hide();
+    $('#loading').show();
+    $('#sortDropdownMenu').hide();
+    $('#loadMoreForm').submit();
+});
+    </script>
     @if (TempData["ErrorMessage"] != null)
     {
         <script>
