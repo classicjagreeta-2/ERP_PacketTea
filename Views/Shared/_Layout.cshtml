@@ -1061,5 +1061,40 @@
 
         gtag('config', 'UA-23581568-13');
     </script>
+    <script>
+        (function () {
+            var userOpened = false;
+
+            function isMenuPage() {
+                // Also matches /FN/Menu/Index
+                var p = window.location.pathname.toLowerCase().replace(/\/+$/, "");
+                return p === "" || /\/(menu|home)(\/index)?$/.test(p);
+            }
+
+            function closeMenu() {
+                if (userOpened || window.innerWidth < 992 || isMenuPage()) return;
+
+                var $pcoded = $("#pcoded");
+                if ($pcoded.attr("vertical-nav-type") === "expanded") {
+                    $("#mobile-collapse").trigger("click");
+                }
+                $pcoded.attr("vertical-nav-type", "offcanvas");
+            }
+
+            // A real user click (not the script's trigger) keeps the menu as the user set it
+            $(document).on("click", "#mobile-collapse", function (e) {
+                if (e.originalEvent) userOpened = true;
+            });
+
+            $(function () {
+                closeMenu();
+                setTimeout(closeMenu, 150);
+                setTimeout(closeMenu, 500);
+            });
+
+            $(window).on("load", closeMenu);
+        })();
+    </script>
+
 </body>
 </html>
