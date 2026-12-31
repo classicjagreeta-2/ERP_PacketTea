@@ -3,7 +3,6 @@ using Finance.Models.PT;
 using PacketTea.Models;
 using PacketTea.Models.Master;
 using PacketTea.Models.PT;
-using PacketTea.Utility;
 using PagedList;
 using System;
 using System.Collections.Generic;
@@ -59,23 +58,27 @@ namespace PacketTea.Controllers.TEA
 
 
 
-                
-                
-                // Only the units the user is linked to (USER_SCHEMA_LINK); none = an empty list.
-                var unitFilter = UnitScope.ListFilter(null, await GetUnitsForUserAsync());
-                var hoResponse = await Services.GetAsync<PageModel<TeaPurchase_LISTING>>($"/api/TeaPurchase/GetByPage?page={page}&pageSize={pageSize}&search={searchString}&units={HttpUtility.UrlEncode(unitFilter)}");
 
 
-                var hoList = hoResponse.Data?.value?.results?.ToList()
-                             ?? new List<TeaPurchase_LISTING>();
+                //var hoResponse = await Services.GetAsync<PageModel<TeaPurchase_LISTING>>($"/api/TeaPurchase/GetByPage?page={page}&pageSize={pageSize}&search={searchString}");
+                var hoResponse = await Services.GetAsync<PageModel<TeaPurchase_LISTING>>(
+    $"/api/TeaPurchase/GetByPage?page={page}&pageSize={pageSize}&search={HttpUtility.UrlEncode(searchString ?? "")}&sortOrder={HttpUtility.UrlEncode(sortOrder ?? "")}"
+);
+
+                //var hoList = hoResponse.Data?.value?.results?.ToList()
+                //             ?? new List<TeaPurchase_LISTING>();
+
+                //var pagedList = new StaticPagedList<TeaPurchase_LISTING>(
+                //    hoList, pageNumber, pageSize, hoResponse.Data.value.rowCount
+                //);
+                var hoList = hoResponse?.Data?.value?.results?.ToList()
+             ?? new List<TeaPurchase_LISTING>();
+
+                int totalCount = hoResponse?.Data?.value?.rowCount ?? hoList.Count;
 
                 var pagedList = new StaticPagedList<TeaPurchase_LISTING>(
-                    hoList, pageNumber, pageSize, hoResponse.Data.value.rowCount
+                    hoList, pageNumber, pageSize, totalCount
                 );
-
-
-                // Rows another user is editing are greyed out (see Utility/RecordLock.cs).
-                ViewBag.Locks = await RecordLock.LocksAsync("PacketTeaPurchaseEntry");
 
                 if (Request.IsAjaxRequest())
                 {
@@ -84,7 +87,7 @@ namespace PacketTea.Controllers.TEA
                 return View(pagedList);
             }
         }
-        public async Task<JsonResult> GetVendor( string q = "",   int limit = 25, string fieldValue = "",  string fieldText = "",  string value = "",  int p = 1)
+        public async Task<JsonResult> GetVendor(string q = "", int limit = 25, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
         {
             if (string.IsNullOrEmpty(q))
             {
@@ -93,7 +96,7 @@ namespace PacketTea.Controllers.TEA
 
             string acode = "72000200";
 
-            var resp = await Services.FinanceGetAsync<PageModel<GetByPageSubCodeDDL>>( $"/api/BH21/GetByPageSubCodeDDLWithGST" + $"?Acode={acode}" +  $"&search={q}" +
+            var resp = await Services.FinanceGetAsync<PageModel<GetByPageSubCodeDDL>>($"/api/BH21/GetByPageSubCodeDDLWithGST" + $"?Acode={acode}" + $"&search={q}" +
                 $"&page={p}" +
                 $"&pageSize={limit}"
             );
@@ -178,7 +181,7 @@ namespace PacketTea.Controllers.TEA
                 count = resp?.Data.rowCount ?? 0
             }, JsonRequestBehavior.AllowGet);
         }
-   
+
         public async Task<JsonResult> GetGrade(string q = "", int limit = 0, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
         {
             if (string.IsNullOrEmpty(q))
@@ -197,7 +200,7 @@ namespace PacketTea.Controllers.TEA
 
         public async Task<JsonResult> GetUnit(string q = "", int limit = 10, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
         {
-            var resp = await Services.GetAsync<List<M_UNIT>>("/api/TeaPurchase/GetUnitsForUser");
+            var resp = await Services.GetAsync<List<M_UNIT>>("/api/TeaPurchase/GetUnit");
 
             var all = resp?.Data ?? new List<M_UNIT>();
 
@@ -222,7 +225,7 @@ namespace PacketTea.Controllers.TEA
                     CODE = x.CODE,
                     NAME = x.NAME,
                     GLOCA = x.GLOCA,
-                    
+
                 })
                 .ToList();
 
@@ -232,15 +235,16 @@ namespace PacketTea.Controllers.TEA
                 count = count
             }, JsonRequestBehavior.AllowGet);
         }
-        public async Task<JsonResult> GetDocType(string q = "", int limit = 10,  string fieldValue = "", string fieldText = "", string value = "", int p = 1, string unit = "")
+        public async Task<JsonResult> GetDocType(string q = "", int limit = 10, string fieldValue = "", string fieldText = "", string value = "", int p = 1, string unit = "")
         {
             if (string.IsNullOrEmpty(q))
             {
                 q = value;
             }
 
-            // Purchase Types the user may use: M_SALETYPE TRN_TYPE='P' + M_UNIT_USER_RIGHT.
-            var resp = await Services.GetAsync<List<M_SALETYPE>>("/api/TeaPurchase/GetAllowedPurTypes");
+            var resp = await Services.GetAsync<List<M_SALETYPE>>(
+                "/api/TeaPurchase/GetType?"
+            );
 
             var all = resp?.Data ?? new List<M_SALETYPE>();
 
@@ -280,7 +284,7 @@ namespace PacketTea.Controllers.TEA
             }, JsonRequestBehavior.AllowGet);
         }
 
-        public async Task<JsonResult> GetLocation( string q = "", int limit = 0,   string fieldValue = "", string fieldText = "", string value = "",  int p = 1)
+        public async Task<JsonResult> GetLocation(string q = "", int limit = 0, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
         {
             if (string.IsNullOrEmpty(q))
             {
@@ -339,7 +343,7 @@ namespace PacketTea.Controllers.TEA
         }
         public async Task<JsonResult> GetMasterTdsHead(string q = "", int limit = 0, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
         {
-            
+
             var resp = await Services.FinanceGetAsync<PageModel<MAST_TDS_HEAD>>($"/api/MasterTdsHead/GetByPage?search={q}&page={p}&pageSize={limit}");
             var data = resp?.Data?.value;
 
@@ -351,7 +355,7 @@ namespace PacketTea.Controllers.TEA
         {
             if (string.IsNullOrEmpty(q))
             {
-                q = value; 
+                q = value;
             }
 
             var resp = await Services.GetAsync<PageValue<M_PMAST>>(
@@ -367,7 +371,7 @@ namespace PacketTea.Controllers.TEA
             }, JsonRequestBehavior.AllowGet);
         }
 
-        public async Task<JsonResult> GetBroker( string q = "", int limit = 0, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
+        public async Task<JsonResult> GetBroker(string q = "", int limit = 0, string fieldValue = "", string fieldText = "", string value = "", int p = 1)
         {
             if (string.IsNullOrEmpty(q))
             {
@@ -446,8 +450,18 @@ namespace PacketTea.Controllers.TEA
                 return Json(new List<T_TEA_PURCHASE>(), JsonRequestBehavior.AllowGet);
             }
         }
-        public async Task<ActionResult> InsertOrUpdate(string unit = "", string docdt = "", string docno = "", string gloca = "", string doctype = "", string doctypeType = "")
+        //public async Task<ActionResult> InsertOrUpdate(string unit = "", string docdt = "", string docno = "", string gloca = "", string doctype = "", string doctypeType = "")
+        //{
+        public async Task<ActionResult> InsertOrUpdate(
+    string unit = "",
+    string docdt = "",
+    string docno = "",
+    string gloca = "",
+    string doctype = "",
+    string doctypeType = "",
+    string mode = "")
         {
+            ViewBag.IsViewMode = string.Equals(mode, "view", StringComparison.OrdinalIgnoreCase);
             // ===============================
             // FINANCIAL YEAR SETUP
             // ===============================
@@ -521,17 +535,6 @@ namespace PacketTea.Controllers.TEA
             // ===============================
             if (string.IsNullOrEmpty(docno))
             {
-                // A New entry opened from the list's picker must use a Unit + Purchase Type the
-                // user holds; a bare "New" (nothing picked yet) is left to the form + Save check.
-                if (!string.IsNullOrEmpty(unit) || !string.IsNullOrEmpty(doctype))
-                {
-                    var newErr = await CheckUnitAndTypeAsync(unit, doctype);
-                    if (newErr != null)
-                    {
-                        TempData["toastrError"] = newErr;
-                        return RedirectToAction("Index");
-                    }
-                }
                 return View(new PT_ALL_LIST
                 {
                     T_TEA_HEAD = new T_TEA_PURCHASE
@@ -604,25 +607,6 @@ namespace PacketTea.Controllers.TEA
                 T_TEA_DETAIL = details
             };
 
-            // The stored Unit + Purchase Type must be ones the user holds.
-            var editErr = await CheckUnitAndTypeAsync(!string.IsNullOrEmpty(head.UNIT) ? head.UNIT : unit, head.PUR_TYPE);
-            if (editErr != null)
-            {
-                TempData["toastrError"] = editErr;
-                return RedirectToAction("Index");
-            }
-
-            // Edit lock: refused while another user has this document open for editing.
-            var lockUnit = !string.IsNullOrEmpty(head.UNIT) ? head.UNIT : unit;
-            var lockDocNo = !string.IsNullOrEmpty(head.DOCNO) ? head.DOCNO : docno;
-            var lockDate = (object)head.DOCDT ?? formattedDate;
-            var lockErr = await RecordLock.AcquireAsync("PacketTeaPurchaseEntry", lockUnit, lockDocNo, lockDate);
-            if (lockErr != null)
-            {
-                TempData["toastrError"] = lockErr;
-                return RedirectToAction("Index");
-            }
-            ViewBag.RecordLock = RecordLock.ClientConfig("PacketTeaPurchaseEntry", lockUnit, lockDocNo, lockDate);
 
             return View(editModel);
         }
@@ -635,7 +619,7 @@ namespace PacketTea.Controllers.TEA
                 DateTime dt = Convert.ToDateTime(docdt);
                 formattedDate = dt.ToString("yyyy-MM-dd");
             }
-     
+
             // 1️⃣ Fetch PO details
             var detResponse = await Services.GetAsync<List<T_TEA_PURCHASE>>(
                $"/api/TeaPurchase/GetByDocNo?DOCNO={docno}&unit={unit}&docdt={formattedDate}"
@@ -658,32 +642,6 @@ namespace PacketTea.Controllers.TEA
             return PartialView("_Product_Details", model);
         }
 
-
-        // The user's units (USER_SCHEMA_LINK, API TeaPurchase/GetUnitsForUser). No grants = empty.
-        private async Task<List<UnitOption>> GetUnitsForUserAsync()
-        {
-            var resp = await Services.GetAsync<List<M_UNIT>>("/api/TeaPurchase/GetUnitsForUser");
-            return (resp?.Data ?? new List<M_UNIT>())
-                .Select(u => new UnitOption { CODE = u.CODE, NAME = u.NAME }).ToList();
-        }
-
-        // null when the user holds both the Unit (USER_SCHEMA_LINK) and the Purchase Type
-        // (M_SALETYPE TRN_TYPE='P' + M_UNIT_USER_RIGHT, API TeaPurchase/GetAllowedPurTypes);
-        // otherwise the message to show. No grants = nothing allowed.
-        private async Task<string> CheckUnitAndTypeAsync(string unit, string purType)
-        {
-            unit = (unit ?? "").Trim();
-            purType = (purType ?? "").Trim();
-            var unitsTask = GetUnitsForUserAsync();
-            var typesTask = Services.GetAsync<List<M_SALETYPE>>("/api/TeaPurchase/GetAllowedPurTypes");
-            await Task.WhenAll(unitsTask, typesTask);
-            var types = typesTask.Result?.Data ?? new List<M_SALETYPE>();
-            if (!UnitScope.IsAllowed(unit, unitsTask.Result))
-                return $"You do not have permission for Unit '{unit}'.";
-            if (purType == "" || !types.Any(t => string.Equals((t.CODE ?? "").Trim(), purType, StringComparison.OrdinalIgnoreCase)))
-                return $"You do not have permission for Purchase Type '{purType}'.";
-            return null;
-        }
 
         [HttpPost]
         public async Task<ActionResult> SaveForm(PT_ALL_LIST model)
@@ -749,7 +707,7 @@ namespace PacketTea.Controllers.TEA
                 detail.SALE_TYPE = head.SALE_TYPE;
 
                 detail.FLAVOUR = head.FLAVOUR;
-          
+
 
                 // DETAIL
                 detail.SL_NO = slNo.ToString();
@@ -781,9 +739,8 @@ namespace PacketTea.Controllers.TEA
                 detail.OS_USER = Environment.UserName;
                 detail.TERMINAL_ID = Environment.MachineName;
 
-                // The edit lock is managed by RecordLock (Utility/RecordLock.cs); a save clears it.
-                detail.LOCKEDBYUSERID = null;
-                detail.LOCKEDUNTIL = null;
+                detail.LOCKEDBYUSERID = user.getUserName;
+                detail.LOCKEDUNTIL = DateTime.Now;
 
                 slNo++;
             }
@@ -817,31 +774,6 @@ namespace PacketTea.Controllers.TEA
             //        }
 
             //        return RedirectToAction("Index");
-
-            // Unit (USER_SCHEMA_LINK) + Purchase Type (M_SALETYPE TRN_TYPE='P' + M_UNIT_USER_RIGHT)
-            // re-checked here; the API's SaveOrUpdateAll checks them again.
-            var scopeErr = await CheckUnitAndTypeAsync(head.UNIT, head.PUR_TYPE);
-            if (scopeErr != null)
-            {
-                ViewBag.toastrError = scopeErr;
-                return View("InsertOrUpdate", model);
-            }
-
-            // Edit lock: an edit (head.ID != 0, same test as below) may only be saved while no
-            // other user holds the document. The re-rendered page on a failed save keeps the lock
-            // alive (ViewBag.RecordLock), and a successful save releases it.
-            bool isEdit = head.ID != 0 && !string.IsNullOrEmpty(head.DOCNO);
-            if (isEdit)
-            {
-                var lockErr = await RecordLock.AcquireAsync("PacketTeaPurchaseEntry", head.UNIT, head.DOCNO, head.DOCDT);
-                if (lockErr != null)
-                {
-                    ViewBag.toastrError = lockErr;
-                    return View("InsertOrUpdate", model);
-                }
-                ViewBag.RecordLock = RecordLock.ClientConfig("PacketTeaPurchaseEntry", head.UNIT, head.DOCNO, head.DOCDT);
-            }
-
             try
             {
                 var json = JsonSerializer.Serialize(details);
@@ -850,8 +782,6 @@ namespace PacketTea.Controllers.TEA
                     "/api/TeaPurchase/SaveOrUpdateAll",
                     details
                 );
-                if (isEdit && response != null && response.IsSuccessStatusCode)
-                    await RecordLock.ReleaseAsync("PacketTeaPurchaseEntry", head.UNIT, head.DOCNO, head.DOCDT);
 
                 // =========================
                 // NEW ENTRY
